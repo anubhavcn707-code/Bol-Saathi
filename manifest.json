@@ -1,0 +1,33 @@
+{
+  "name": "BolSaathi — Your Voice Companion for Public Schemes",
+  "short_name": "BolSaathi",
+  "description": "Friendly voice and text companion helping Indian citizens understand government schemes step by step in Hindi, Bengali, and English.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F8FE",
+  "theme_color": "#1D4ED8",
+  "lang": "en-IN",
+  "categories": ["utilities", "education", "social"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BolSaathi — Your Friendly Government Scheme Voice Companion</title>
+  <meta name="description" content="BolSaathi is a simple, warm voice and chat companion helping citizens understand government schemes step by step in Hindi, Bengali, and English." />
+  <meta name="theme-color" content="#1D4ED8" id="meta-theme-color" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+
+  <!-- Prevent theme and text-size flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('bolsaathi-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#0B1528' : '#F4F8FE';
+
+        var metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', theme === 'dark' ? '#0B1528' : '#1D4ED8');
+        }
+
+        var savedScale = localStorage.getItem('bolsaathi-text-size');
+        if (savedScale === 'large' || savedScale === 'xlarge' || savedScale === 'normal') {
+          document.documentElement.setAttribute('data-text-size', savedScale);
+        } else {
+          document.documentElement.setAttribute('data-text-size', 'normal');
+        }
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-text-size', 'normal');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Offline Status Banner (shown automatically if network drops) -->
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    <span>You are currently offline. Saved schemes and helpline numbers still work!</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#assistant" class="brand" aria-label="BolSaathi Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="8" y1="22" x2="16" y2="22"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">BolSaathi</span>
+          <span class="brand-sub" data-i18n="tagline">Aapka Apna Sarkari Yojana Saathi</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#assistant" class="nav-link is-active" data-nav="assistant" data-i18n="navAssistant">Voice Help</a>
+        <a href="#schemes" class="nav-link" data-nav="schemes" data-i18n="navSchemes">Yojana List</a>
+        <a href="#how-it-works" clpass="nav-link" data-nav="how-it-works" data-i18n="navHow">Kaise Use Karein</a>
+        <a href="#help" class="nav-link" data-nav="help" data-i18n="navHelp">Settings &amp; Help</a>
+      </nav>
+
+      <!-- Header Utility Controls -->
+      <div class="header-actions">
+        <div class="lang-control">
+          <label for="header-lang-select" class="sr-only">Choose Language</label>
+          <select id="header-lang-select" class="lang-select" aria-label="Choose Language">
+            <option value="hi">Hindi</option>
+            <option value="bn">বাংলা</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-btn theme-toggle-btn"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Switch Light / Dark theme"
+        >
+          <!-- Sun Icon (shown in Dark Mode) -->
+          <svg class="icon-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/>
+            <path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/>
+            <path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <!-- Moon Icon (shown in Light Mode) -->
+          <svg class="icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="menu-toggle-btn"
+          class="icon-btn menu-toggle-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg class="icon-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+          <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="#assistant" class="mobile-nav-link is-active" data-nav="assistant">
+          <span aria-hidden="true">🎙️</span>
+          <span data-i18n="navAssistant">Voice Help</span>
+        </a>
+        <a href="#schemes" class="mobile-nav-link" data-nav="schemes">
+          <span aria-hidden="true">📋</span>
+          <span data-i18n="navSchemes">Yojana List</span>
+        </a>
+        <a href="#how-it-works" class="mobile-nav-link" data-nav="how-it-works">
+          <span aria-hidden="true">💡</span>
+          <span data-i18n="navHow">Kaise Use Karein</span>
+        </a>
+        <a href="#help" class="mobile-nav-link" data-nav="help">
+          <span aria-hidden="true">⚙️</span>
+          <span data-i18n="navHelp">Settings &amp; Help</span>
+        </a>
+      </nav>
+
+      <div class="mobile-menu-section">
+        <p class="mobile-menu-heading" data-i18n="textSizeLabel">Likhawat ka Size (Text Size)</p>
+        <div class="segmented-group" role="group" aria-label="Text size options">
+          <button type="button" class="seg-btn" data-size-btn="normal">A</button>
+          <button type="button" class="seg-btn" data-size-btn="large">A+</button>
+          <button type="button" class="seg-btn" data-size-btn="xlarge">A++</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- SECTION 1: MAIN VOICE ASSISTANT -->
+    <section id="assistant" class="section assistant-section" aria-labelledby="assistant-heading">
+      <div class="container">
+        <!-- Friendly Companion Greeting Card -->
+        <div class="greeting-banner">
+          <div class="companion-avatar" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <path d="M8 10h.01"/>
+              <path d="M12 10h.01"/>
+              <path d="M16 10h.01"/>
+            </svg>
+          </div>
+          <div class="greeting-content">
+            <h1 id="assistant-heading" class="hero-greeting" data-i18n="heroGreeting">
+              Namaste! Main BolSaathi hoon. Aaj main aapki kya madad kar sakta hoon?
+            </h1>
+            <p class="hero-subgreeting" data-i18n="heroSubGreeting">
+              Boliye, aapko kis sarkari yojana ke baare mein jaanna hai?
+            </p>
+            <p class="hero-reassurance" data-i18n="reassurance">
+              Don't worry! Main aapko step by step samjhaunga.
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Assistant Workspace: Voice Mic + Conversation -->
+        <div class="assistant-grid">
+          <!-- LEFT / TOP: Main Microphone Stage -->
+          <div class="mic-stage-card" aria-label="Voice Assistant Controls">
+            <p class="mic-instruction" data-i18n="micInstruction">
+              Neeche diye mic button par tap karein aur aaram se bolein.
+            </p>
+
+            <div class="mic-wrapper" id="mic-wrapper" data-state="idle">
+              <div class="mic-pulse-ring" aria-hidden="true"></div>
+              <button
+                type="button"
+                id="mic-btn"
+                class="mic-button"
+                aria-label="Tap to speak"
+                aria-pressed="false"
+              >
+                <svg class="mic-icon" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="8" y1="22" x2="16" y2="22"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Simple Clear Status Pill + Live Listening / Thinking Indicators -->
+            <div class="voice-status-box" role="status" aria-live="polite">
+              <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+              <span class="sound-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </span>
+              <span class="thinking-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="status-text" id="voice-status-text">Tap to speak</span>
+            </div>
+
+            <!-- Visible Stop Listening Button (shown while listening or processing) -->
+            <div class="voice-action-row" id="voice-action-row" hidden>
+              <button type="button" id="stop-voice-btn" class="btn btn-stop">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+                <span data-i18n="stopListening">Stop Listening</span>
+              </button>
+              <button type="button" id="finish-voice-btn" class="btn btn-secondary" hidden>
+                <span data-i18n="doneSpeaking">Send Now</span>
+              </button>
+            </div>
+
+            <!-- Live Recognized Speech Box -->
+            <div class="recognized-box" id="recognized-box" hidden aria-live="polite">
+              <span class="recognized-label" data-i18n="recognizedLabel">Aapne kaha (Recognized speech):</span>
+              <p class="recognized-text" id="recognized-text"></p>
+            </div>
+
+            <!-- Friendly Mic Unavailable Notice + Demo Voice Button -->
+            <div class="mic-notice" id="mic-notice" role="alert" hidden>
+              <p id="mic-notice-text" data-i18n="micErrorMsg"></p>
+              <button type="button" id="demo-voice-btn" class="btn btn-secondary btn-sm">
+                <span aria-hidden="true">🎙️</span>
+                <span data-i18n="demoVoiceBtn">Demo Voice Try Karein</span>
+              </button>
+            </div>
+
+            <!-- Quick Topic Chips -->
+            <div class="quick-topics">
+              <p class="quick-topics-title" data-i18n="quickAskTitle">Ya inmein se kisi ek par tap karein:</p>
+              <div class="chip-list" id="quick-chip-list">
+                <!-- Populated dynamically in active language -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT / BOTTOM: Readable Chat & Step-by-Step Answer Area -->
+          <div class="chat-card" aria-label="Conversation with BolSaathi">
+            <div class="chat-header">
+              <div class="chat-title-wrap">
+                <span class="chat-badge" aria-hidden="true">🤝</span>
+                <div>
+                  <h2 class="chat-title" data-i18n="chatTitle">BolSaathi Madad</h2>
+                  <p class="chat-subtitle" data-i18n="reassurance">Don't worry! Main aapko step by step samjhaunga.</p>
+                </div>
+              </div>
+              <button type="button" id="clear-chat-btn" class="btn btn-ghost btn-sm" aria-label="Start fresh conversation" data-i18n="newChatBtn">
+                New Chat
+              </button>
+            </div>
+
+            <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+              <!-- Initial companion welcome message rendered by JS -->
+            </div>
+
+            <!-- Keyboard-Friendly Question Form -->
+            <form id="question-form" class="question-form" novalidate>
+              <label for="question-input" class="question-label" data-i18n="typeLabel">
+                Ya apna sawaal yahan likhein
+              </label>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="question-input"
+                  class="text-input"
+                  autocomplete="off"
+                  placeholder="Jaise: PM-KISAN ke paise kab aur kaise milte hain?"
+                />
+                <button type="submit" id="send-question-btn" class="btn btn-primary send-btn">
+                  <span data-i18n="sendBtn">Poochhein</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="input-error" class="field-error" role="alert" hidden></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: POPULAR SCHEMES DIRECTORY -->
+    <section id="schemes" class="section schemes-section" aria-labelledby="schemes-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="schemes-heading" class="section-title" data-i18n="schemesTitle">
+            Aam Sarkari Yojanayein (Popular Schemes)
+          </h2>
+          <p class="section-subtitle" data-i18n="schemesSubtitle">
+            Kisi bhi yojana par tap karein — BolSaathi aapko aasaan bhasha mein samjhayega.
+          </p>
+        </div>
+
+        <!-- Search & Category Filter Controls -->
+        <div class="schemes-controls">
+          <div class="search-field-wrap">
+            <label for="scheme-search" class="sr-only" data-i18n="searchLabel">Yojana khojein</label>
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="scheme-search"
+              class="text-input search-input"
+              placeholder="Naam likhein (jaise: Kisan, Ration, Health)..."
+            />
+          </div>
+
+          <div class="category-filters" id="category-filters" role="group" aria-label="Filter schemes by category">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Responsive Cards Grid -->
+        <div class="schemes-grid" id="schemes-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HOW IT WORKS -->
+    <section id="how-it-works" class="section how-section" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="how-heading" class="section-title" data-i18n="howTitle">
+            BolSaathi Use Karna Bahut Aasaan Hai
+          </h2>
+          <p class="section-subtitle" data-i18n="howSubtitle">
+            Kisi computer ya English ki zaroorat nahi — bas 3 aasaan kadam.
+          </p>
+        </div>
+
+        <div class="steps-grid" id="how-steps-grid">
+          <!-- Rendered cleanly by JS per language -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ACCESSIBILITY, SETTINGS, PWA & HELPLINES -->
+    <section id="help" class="section help-section" aria-labelledby="help-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="help-heading" class="section-title" data-i18n="helpTitle">
+            Aapki Suvidha &amp; Settings
+          </h2>
+          <p class="section-subtitle" data-i18n="helpSubtitle">
+            Apni pasand ke hisaab se text size, bhasha aur aawaz set karein.
+          </p>
+        </div>
+
+        <div class="help-grid">
+          <!-- Accessibility & Comfort Settings Card -->
+          <article class="info-card">
+            <h3 class="card-title" data-i18n="textSizeLabel">Likhawat ka Size (Text Size)</h3>
+            <p class="card-desc" data-i18n="textSizeDesc">Aankhon ke aaram ke liye likhawat chhoti ya badi karein.</p>
+            <div class="segmented-group segmented-group-lg" role="group" aria-label="Adjust text size">
+              <button type="button" class="seg-btn" data-size-btn="normal">Normal (A)</button>
+              <button type="button" class="seg-btn" data-size-btn="large">Large (A+)</button>
+              <button type="button" class="seg-btn" data-size-btn="xlarge">Extra Large (A++)</button>
+            </div>
+
+            <div class="setting-divider"></div>
+
+            <h3 class="card-title" data-i18n="voiceSpeedLabel">Bolne ki Raftar (Voice Speed)</h3>
+            <div class="segmented-group" role="group" aria-label="Voice reading speed">
+              <button type="button" class="seg-btn" data-speed-btn="0.85">Slow &amp; Clear</button>
+              <button type="button" class="seg-btn" data-speed-btn="1">Normal</button>
+            </div>
+          </article>
+
+          <!-- PWA Install & Offline Card -->
+          <article class="info-card">
+            <h3 class="card-title" data-i18n="installTitle">Phone Par App Ki Tarah Lagayein</h3>
+            <p class="card-desc" data-i18n="installDesc">
+              BolSaathi ko bina play store ke apne phone ki home screen par save karein — kam internet mein bhi chalta hai.
+            </p>
+            <button type="button" id="install-app-btn" class="btn btn-primary btn-block">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="installBtn">Phone Par Save Karein</span>
+            </button>
+            <p id="install-hint" class="install-hint" aria-live="polite"></p>
+          </article>
+
+          <!-- Toll-free Helplines Card -->
+          <article class="info-card">
+            <h3 class="card-title" data-i18n="helplineTitle">Zaroori Sarkari Helpline Numbers</h3>
+            <ul class="helpline-list">
+              <li><span>PM-KISAN</span> <a href="tel:155261" class="helpline-link">155261</a></li>
+              <li><span>Ayushman Bharat</span> <a href="tel:14555" class="helpline-link">14555</a></li>
+              <li><span>Ration Card</span> <a href="tel:1967" class="helpline-link">1967</a></li>
+              <li><span>Women Helpline</span> <a href="tel:181" class="helpline-link">181</a></li>
+              <li><span>Senior Citizen</span> <a href="tel:14567" class="helpline-link">14567</a></li>
+              <li><span>Emergency</span> <a href="tel:112" class="helpline-link">112</a></li>
+            </ul>
+          </article>
+
+          <!-- Responsive Citizen Feedback / Scheme Request Form -->
+          <article class="info-card">
+            <h3 class="card-title" data-i18n="feedbackTitle">Koi Aur Yojana Chahiye? Humein Batayein</h3>
+            <form id="feedback-form" class="feedback-form" novalidate>
+              <div class="form-group">
+                <label for="fb-name" class="form-label" data-i18n="fbNameLabel">Aapka Naam (Optional)</label>
+                <input type="text" id="fb-name" class="text-input" placeholder="Jaise: Ramesh Kumar / Rina Das" />
+              </div>
+              <div class="form-group">
+                <label for="fb-topic" class="form-label" data-i18n="fbTopicLabel">Kaun si yojana ya madad chahiye?</label>
+                <input type="text" id="fb-topic" class="text-input" placeholder="Jaise: Scholarship, Job Card, KCC Loan" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" data-i18n="feedbackBtn">Bhejein</button>
+              <p id="fb-status" class="form-status" role="status" aria-live="polite" hidden></p>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>BolSaathi</strong>
+        <p data-i18n="footerTagline">Aam bhasha mein sarkari yojanaon ki aasaan madad — Hindi, Bengali aur English mein.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#assistant">Voice Help</a>
+        <a href="#schemes">Schemes</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="./offline.html">Offline Helplines</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

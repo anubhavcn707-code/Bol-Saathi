@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BolSaathi Logo">
+  <rect width="512" height="512" rx="112" fill="#1D4ED8"/>
+  <circle cx="256" cy="240" r="164" fill="#FFFFFF"/>
+  <circle cx="256" cy="240" r="142" fill="none" stroke="#93C5FD" stroke-width="6" stroke-dasharray="10 10"/>
+  <!-- Microphone -->
+  <rect x="220" y="136" width="72" height="128" rx="36" fill="#1D4ED8"/>
+  <path d="M180 232c0 42 34 76 76 76s76-34 76-76" fill="none" stroke="#1D4ED8" stroke-width="20" stroke-linecap="round"/>
+  <line x1="256" y1="308" x2="256" y2="352" stroke="#1D4ED8" stroke-width="20" stroke-linecap="round"/>
+  <line x1="212" y1="352" x2="300" y2="352" stroke="#1D4ED8" stroke-width="20" stroke-linecap="round"/>
+  <!-- Sound waves -->
+  <path d="M138 196c-14 26-14 62 0 88" fill="none" stroke="#60A5FA" stroke-width="14" stroke-linecap="round"/>
+  <path d="M374 196c14 26 14 62 0 88" fill="none" stroke="#60A5FA" stroke-width="14" stroke-linecap="round"/>
+</svg>
